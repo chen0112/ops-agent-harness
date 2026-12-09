@@ -106,7 +106,7 @@ JSON columns use the portable SQLAlchemy `JSON` type, so the same models run on 
 
 ## 9. Testing
 
-42 tests, all offline, about 1 s. They cover success, tool failure (retry, exhaustion, timeout, non-retryable), input and output validation, malformed LLM output, approval (pause, approve, reject, double decision, idempotency), limits (steps, time, repeated call), the HTTP API, and the DeepSeek client's response parsing and error classification. I checked that removing the approval gate, the repeated-call guard or the retry loop makes the corresponding tests fail.
+44 tests, all offline, about 1 s. They cover success, tool failure (retry, exhaustion, timeout, non-retryable), input and output validation, malformed LLM output, approval (pause, approve, reject, double decision, idempotency), limits (steps, time, repeated call), the HTTP API, and the DeepSeek client's response parsing and error classification. I checked that removing the approval gate, the repeated-call guard or the retry loop makes the corresponding tests fail.
 
 ## 10. Deployment
 
