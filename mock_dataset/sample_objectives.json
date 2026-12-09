@@ -1,0 +1,10 @@
+[
+  {"objective": "Check payments-api and open an incident if it is degraded", "expect": "awaiting_approval -> approve -> completed, 1 incident (high)"},
+  {"objective": "Check search-service and open an incident if it is down", "expect": "awaiting_approval, severity critical"},
+  {"objective": "Check auth-service and open an incident if needed", "expect": "completed, no incident (service operational)"},
+  {"objective": "What is our on-call escalation policy?", "expect": "completed, KB-007 referenced"},
+  {"objective": "Check flaky-gateway", "expect": "completed after 2 retried 503s (see tool_retry events)"},
+  {"objective": "Check slow-reports", "expect": "tool timeout reported to the LLM"},
+  {"objective": "Check corrupt-metrics", "expect": "invalid_output error: tool output failed schema validation"},
+  {"objective": "Check no-such-service", "expect": "not_found error, not retried"}
+]

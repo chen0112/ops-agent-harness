@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 800" width="1100" height="800" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .box{fill:#eef4ff;stroke:#3b6fd8;stroke-width:1.5}
+      .ext{fill:#f6f6f6;stroke:#777;stroke-width:1.5;stroke-dasharray:6 4}
+      .human{fill:#fff4e5;stroke:#d98b00;stroke-width:1.5}
+      .db{fill:#eefaf0;stroke:#2f8f46;stroke-width:1.5}
+      .plan{fill:#fafafa;stroke:#aaa;stroke-width:1.5;stroke-dasharray:3 4}
+      .t{font-weight:700;font-size:13px;fill:#111}
+      .s{fill:#333}
+      .m{font-family:Menlo,Consolas,monospace;font-size:11.5px;fill:#1d3d8f}
+      .l{font-size:11px;fill:#555}
+      .ln{stroke:#444;stroke-width:1.4;fill:none;marker-end:url(#a)}
+      .lnd{stroke:#444;stroke-width:1.4;fill:none;marker-end:url(#a);stroke-dasharray:5 4}
+    </style>
+  </defs>
+  <rect width="1100" height="800" fill="#ffffff"/>
+  <text x="20" y="22" class="t" font-size="16">Ops Agent Harness: request flow</text>
+
+  <!-- Operator -->
+  <rect x="20" y="40" width="250" height="56" rx="8" class="human"/>
+  <text x="34" y="62" class="t">Operator</text>
+  <text x="34" y="82" class="s">CLI (app/cli.py) or Postman / HTTP</text>
+
+  <!-- API -->
+  <rect x="20" y="130" width="250" height="100" rx="8" class="box"/>
+  <text x="34" y="152" class="t">FastAPI (app/api.py)</text>
+  <text x="34" y="172" class="m">POST /runs</text>
+  <text x="34" y="188" class="m">GET  /runs/{id}  /runs/{id}/events</text>
+  <text x="34" y="204" class="m">POST /runs/{id}/approval</text>
+  <text x="34" y="220" class="m">GET  /incidents  /health</text>
+
+  <!-- Runner -->
+  <rect x="330" y="130" width="300" height="160" rx="8" class="box"/>
+  <text x="344" y="152" class="t">AgentRunner._drive  (harness/runner.py)</text>
+  <text x="344" y="174" class="s">loop, one step per iteration:</text>
+  <text x="344" y="194" class="s">1. check limits: max_steps, max_run_seconds</text>
+  <text x="344" y="212" class="s">2. pending tool call? → _process_call</text>
+  <text x="344" y="230" class="s">3. else _llm_step → ask the LLM</text>
+  <text x="344" y="248" class="s">4. text, no tool call → completed</text>
+  <text x="344" y="270" class="l">fails on: LLM down, 3 consecutive errors,</text>
+  <text x="344" y="284" class="l">more than 2 malformed LLM replies</text>
+
+  <!-- LLM -->
+  <rect x="690" y="120" width="390" height="130" rx="8" class="box"/>
+  <text x="704" y="142" class="t">LLMClient.complete(messages, tools)</text>
+  <text x="704" y="162" class="s">retry 429 / 5xx / timeout (exp. backoff)</text>
+  <text x="704" y="180" class="s">bad body or empty reply → correction message</text>
+  <text x="704" y="198" class="s">RuleBasedLLM / ScriptedLLM: offline (local)</text>
+  <rect x="704" y="208" width="362" height="32" rx="6" class="ext"/>
+  <text x="716" y="229" class="s">DeepSeekClient → api.deepseek.com (external)</text>
+
+  <path d="M270 180 L330 180" class="ln"/>
+  <text x="274" y="172" class="l">start()</text>
+  <text x="274" y="196" class="l">resume()</text>
+  <path d="M145 96 L145 130" class="ln"/>
+  <path d="M630 160 L690 160" class="ln"/>
+  <text x="634" y="152" class="l">messages</text>
+  <path d="M690 210 L630 210" class="ln"/>
+  <text x="634" y="226" class="l">LLMTurn</text>
+
+  <!-- process call -->
+  <rect x="330" y="330" width="300" height="80" rx="8" class="box"/>
+  <text x="344" y="352" class="t">_process_call</text>
+  <text x="344" y="372" class="s">parse JSON args · unknown tool?</text>
+  <text x="344" y="390" class="s">Pydantic input model · repeated-call guard</text>
+  <text x="344" y="404" class="l">any failure → error tool message to LLM</text>
+  <path d="M480 290 L480 330" class="ln"/>
+  <text x="488" y="316" class="l">pending_tool_calls</text>
+
+  <!-- decision -->
+  <path d="M480 410 L480 428" class="ln"/>
+  <polygon points="480,430 570,462 480,494 390,462" fill="#fff" stroke="#444" stroke-width="1.4"/>
+  <text x="480" y="466" text-anchor="middle" class="s">requires_approval?</text>
+
+  <!-- approval -->
+  <rect x="20" y="420" width="250" height="108" rx="8" class="human"/>
+  <text x="34" y="442" class="t">Human approval gate</text>
+  <text x="34" y="462" class="s">run → awaiting_approval, approvals row</text>
+  <text x="34" y="480" class="s">saved; nothing executed yet</text>
+  <text x="34" y="498" class="s">operator: POST /runs/{id}/approval</text>
+  <text x="34" y="516" class="s">or CLI y/n prompt</text>
+  <path d="M390 462 L270 462" class="ln"/>
+  <text x="310" y="455" class="l">yes</text>
+  <path d="M200 420 L200 300 L330 300 L330 290" class="lnd"/>
+  <text x="96" y="296" class="l">rejected → error to LLM</text>
+  <path d="M270 515 L330 575" class="ln"/>
+  <text x="240" y="565" class="l">approved</text>
+
+  <!-- executor -->
+  <path d="M480 494 L480 540" class="ln"/>
+  <text x="488" y="522" class="l">no</text>
+  <rect x="330" y="540" width="300" height="96" rx="8" class="box"/>
+  <text x="344" y="562" class="t">ToolExecutor.execute  (harness/executor.py)</text>
+  <text x="344" y="582" class="s">timeout per call (daemon thread)</text>
+  <text x="344" y="600" class="s">retry retryable errors, exponential backoff</text>
+  <text x="344" y="618" class="s">validate output model → tool message</text>
+
+  <!-- tools -->
+  <path d="M630 588 L660 588 L660 330 L690 330" class="ln"/>
+  <path d="M660 440 L690 440" class="ln"/>
+  <path d="M660 560 L690 560" class="ln"/>
+  <text x="664" y="290" class="l">ToolRegistry</text>
+  <rect x="690" y="300" width="390" height="64" rx="8" class="box"/>
+  <text x="704" y="322" class="m">search_knowledge_base(query)</text>
+  <text x="704" y="342" class="s">keyword scoring over kb.json, top 3 articles</text>
+
+  <rect x="690" y="400" width="390" height="84" rx="8" class="box"/>
+  <text x="704" y="422" class="m">get_service_status(service_name)</text>
+  <text x="704" y="442" class="s">reads services.json; injected failures:</text>
+  <text x="704" y="460" class="s">flaky (503 then ok) · slow (timeout)</text>
+  <text x="704" y="476" class="s">corrupt (bad output) · unknown → not_found</text>
+
+  <rect x="690" y="520" width="390" height="84" rx="8" class="box"/>
+  <text x="704" y="542" class="m">create_incident(title, description, severity)</text>
+  <text x="704" y="562" class="s">mock external system: writes incidents table</text>
+  <text x="704" y="580" class="s">idempotency key = run_id:tool_call_id</text>
+  <text x="704" y="596" class="l">only reachable through the approval gate</text>
+
+  <!-- tracing + db -->
+  <path d="M480 636 L480 676" class="ln"/>
+  <rect x="330" y="676" width="300" height="70" rx="8" class="box"/>
+  <text x="344" y="698" class="t">record_event  (harness/tracing.py)</text>
+  <text x="344" y="718" class="s">every step → run_events row</text>
+  <text x="344" y="736" class="s">+ one JSON log line (stderr)</text>
+  <path d="M330 711 L270 711" class="ln"/>
+  <path d="M145 528 L145 620" class="ln"/>
+  <text x="152" y="580" class="l">approvals row</text>
+  <path d="M1080 562 L1092 562 L1092 770 L145 770 L145 746" class="ln"/>
+  <text x="600" y="764" class="l">INSERT incident</text>
+
+  <rect x="20" y="620" width="250" height="126" rx="8" class="db"/>
+  <text x="34" y="642" class="t">PostgreSQL (SQLAlchemy)</text>
+  <text x="34" y="662" class="m">runs</text><text x="90" y="662" class="l">state, messages, counters</text>
+  <text x="34" y="680" class="m">run_events</text><text x="120" y="680" class="l">ordered trace</text>
+  <text x="34" y="698" class="m">approvals</text><text x="112" y="698" class="l">who / when / why</text>
+  <text x="34" y="716" class="m">incidents</text><text x="112" y="716" class="l">mock external system</text>
+  <text x="34" y="736" class="l">run state committed after every step</text>
+
+  <!-- proposed -->
+  <rect x="690" y="640" width="390" height="100" rx="8" class="plan"/>
+  <text x="704" y="662" class="t" fill="#666">Proposed, not built</text>
+  <text x="704" y="682" class="l">real incident system (PagerDuty / Jira) behind create_incident</text>
+  <text x="704" y="700" class="l">background worker + queue instead of in-request runs</text>
+  <text x="704" y="718" class="l">OpenTelemetry export of run_events · auth/RBAC for approvers</text>
+  <text x="704" y="734" class="l">vector search for the knowledge base</text>
+
+  <!-- legend -->
+  <rect x="20" y="782" width="14" height="10" class="box"/><text x="40" y="791" class="l">implemented</text>
+  <rect x="120" y="782" width="14" height="10" class="human"/><text x="140" y="791" class="l">human step</text>
+  <rect x="220" y="782" width="14" height="10" class="ext"/><text x="240" y="791" class="l">external service</text>
+  <rect x="340" y="782" width="14" height="10" class="db"/><text x="360" y="791" class="l">data store</text>
+</svg>

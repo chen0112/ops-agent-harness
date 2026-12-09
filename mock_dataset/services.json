@@ -1,0 +1,9 @@
+[
+  {"service_name": "payments-api", "status": "degraded", "error_rate": 0.07, "latency_p95_ms": 1450, "active_alerts": ["HighLatencyP95", "ErrorRateAbove5Pct"], "last_updated": "2026-12-09T10:58:00Z"},
+  {"service_name": "auth-service", "status": "operational", "error_rate": 0.002, "latency_p95_ms": 120, "active_alerts": [], "last_updated": "2026-12-09T10:58:00Z"},
+  {"service_name": "search-service", "status": "major_outage", "error_rate": 0.92, "latency_p95_ms": 30000, "active_alerts": ["ClusterRed", "SearchUnavailable"], "last_updated": "2026-12-09T10:57:30Z"},
+  {"service_name": "notification-service", "status": "operational", "error_rate": 0.01, "latency_p95_ms": 340, "active_alerts": [], "last_updated": "2026-12-09T10:58:00Z"},
+  {"service_name": "flaky-gateway", "status": "operational", "error_rate": 0.0, "latency_p95_ms": 95, "active_alerts": [], "last_updated": "2026-12-09T10:58:00Z", "behavior": "flaky", "fail_times": 2},
+  {"service_name": "slow-reports", "status": "operational", "error_rate": 0.0, "latency_p95_ms": 200, "active_alerts": [], "last_updated": "2026-12-09T10:58:00Z", "behavior": "slow", "sleep_seconds": 30},
+  {"service_name": "corrupt-metrics", "status": "operational", "error_rate": 0.0, "latency_p95_ms": 50, "active_alerts": [], "last_updated": "2026-12-09T10:58:00Z", "behavior": "corrupt"}
+]

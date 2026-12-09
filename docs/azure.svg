@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="980" height="470" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .box{fill:#eef4ff;stroke:#3b6fd8;stroke-width:1.5}
+      .ext{fill:#f6f6f6;stroke:#777;stroke-width:1.5;stroke-dasharray:6 4}
+      .human{fill:#fff4e5;stroke:#d98b00;stroke-width:1.5}
+      .db{fill:#eefaf0;stroke:#2f8f46;stroke-width:1.5}
+      .rg{fill:none;stroke:#0078d4;stroke-width:1.5;stroke-dasharray:8 5}
+      .t{font-weight:700;font-size:13px;fill:#111}
+      .s{fill:#333}
+      .l{font-size:11px;fill:#555}
+      .ln{stroke:#444;stroke-width:1.4;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="980" height="470" fill="#fff"/>
+  <text x="20" y="24" class="t" font-size="16">Azure deployment (infra/main.bicep, scripts/deploy_azure.sh)</text>
+
+  <rect x="20" y="60" width="190" height="70" rx="8" class="human"/>
+  <text x="34" y="84" class="t">Operator</text>
+  <text x="34" y="104" class="s">Postman / curl / browser</text>
+  <text x="34" y="120" class="l">header X-API-Key</text>
+
+  <rect x="20" y="200" width="190" height="96" rx="8" class="human"/>
+  <text x="34" y="224" class="t">Your machine</text>
+  <text x="34" y="244" class="s">deploy_azure.sh (az CLI)</text>
+  <text x="34" y="262" class="l">secrets kept in</text>
+  <text x="34" y="278" class="l">.azure-deploy.env (git-ignored)</text>
+
+  <rect x="250" y="44" width="560" height="400" rx="10" class="rg"/>
+  <text x="264" y="64" class="t" fill="#0078d4">Resource group ops-agent-harness-rg</text>
+
+  <rect x="270" y="80" width="300" height="130" rx="8" class="box"/>
+  <text x="284" y="102" class="t">Container App  opsagent-api</text>
+  <text x="284" y="122" class="s">FastAPI container, HTTPS ingress</text>
+  <text x="284" y="140" class="s">0.5 vCPU / 1 GiB, 0 to 1 replicas</text>
+  <text x="284" y="158" class="s">secrets: DATABASE_URL, API_KEY,</text>
+  <text x="284" y="174" class="s">DEEPSEEK_API_KEY (optional)</text>
+  <text x="284" y="196" class="l">liveness probe: GET /health</text>
+
+  <rect x="270" y="250" width="300" height="80" rx="8" class="box"/>
+  <text x="284" y="272" class="t">Azure Container Registry (Basic)</text>
+  <text x="284" y="292" class="s">image ops-agent-harness:&lt;timestamp&gt;</text>
+  <text x="284" y="310" class="l">built in the cloud by az acr build</text>
+
+  <rect x="610" y="80" width="185" height="130" rx="8" class="db"/>
+  <text x="624" y="102" class="t">PostgreSQL 15</text>
+  <text x="624" y="120" class="s">Flexible Server</text>
+  <text x="624" y="138" class="s">Burstable B1ms, 32 GB</text>
+  <text x="624" y="156" class="s">TLS required</text>
+  <text x="624" y="174" class="l">firewall: Azure services</text>
+  <text x="624" y="190" class="l">only</text>
+
+  <rect x="610" y="250" width="185" height="80" rx="8" class="box"/>
+  <text x="624" y="272" class="t">Log Analytics</text>
+  <text x="624" y="292" class="s">container stdout/stderr</text>
+  <text x="624" y="310" class="l">JSON trace lines (30 days)</text>
+
+  <rect x="270" y="360" width="300" height="64" rx="8" class="box"/>
+  <text x="284" y="382" class="t">Container Apps environment</text>
+  <text x="284" y="402" class="l">hosts the app, ships logs to Log Analytics</text>
+
+  <rect x="840" y="80" width="125" height="80" rx="8" class="ext"/>
+  <text x="852" y="102" class="t">DeepSeek API</text>
+  <text x="852" y="122" class="s">api.deepseek.com</text>
+  <text x="852" y="140" class="l">only if key set</text>
+
+  <path d="M210 100 L270 100" class="ln"/>
+  <text x="214" y="92" class="l">HTTPS</text>
+  <path d="M570 130 L610 130" class="ln"/>
+  <text x="574" y="122" class="l">SQL</text>
+  <path d="M570 190 L590 190 L590 70 L900 70 L900 80" class="ln"/>
+  <text x="700" y="64" class="l">chat completions (HTTPS)</text>
+  <path d="M420 250 L420 210" class="ln"/>
+  <text x="426" y="236" class="l">image pull</text>
+  <path d="M210 270 L270 280" class="ln"/>
+  <text x="212" y="300" class="l">az acr build</text>
+  <path d="M210 240 L240 240 L240 160 L270 160" class="ln"/>
+  <text x="140" y="192" class="l">bicep deploy</text>
+  <path d="M570 392 L702 392 L702 330" class="ln"/>
+  <text x="590" y="386" class="l">logs</text>
+</svg>

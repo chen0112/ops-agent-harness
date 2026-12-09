@@ -1,0 +1,285 @@
+{
+  "info": {
+    "name": "Ops Agent Harness",
+    "description": "Run the requests in order. 'Create run (incident)' stores runId; approve or reject it next. Set apiKey when the server has API_KEY configured (e.g. the Azure deployment).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Create run (incident, needs approval)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.collectionVariables.set('runId', r.id);",
+              "pm.test('201', () => pm.response.to.have.status(201));",
+              "pm.test('paused for approval', () => pm.expect(r.status).to.eql('awaiting_approval'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/runs",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objective\": \"Check payments-api and open an incident if it is degraded\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get run",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/runs/{{runId}}"
+      }
+    },
+    {
+      "name": "Approve pending action",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('completed', () => pm.expect(pm.response.json().status).to.eql('completed'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/runs/{{runId}}/approval",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approved\": true,\n  \"approver\": \"alice\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Approve again (expect 409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/runs/{{runId}}/approval",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approved\": true,\n  \"approver\": \"bob\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Run trace (events)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/runs/{{runId}}/events"
+      }
+    },
+    {
+      "name": "List incidents",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidents"
+      }
+    },
+    {
+      "name": "Create run then reject",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('runId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/runs",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objective\": \"Check search-service and open an incident if it is down\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Reject pending action",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/runs/{{runId}}/approval",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approved\": false,\n  \"approver\": \"alice\",\n  \"reason\": \"known maintenance window\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Tool failure: flaky service (retries)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/runs",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objective\": \"Check flaky-gateway\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Tool failure: slow service (timeout)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/runs",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objective\": \"Check slow-reports\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Step limit (max_steps=1)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/runs",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objective\": \"Check payments-api\",\n  \"max_steps\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Run with DeepSeek",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/runs",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objective\": \"Is payments-api healthy? Open an incident if it is not.\",\n  \"llm_provider\": \"deepseek\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Validation error (expect 422)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/runs",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objective\": \"\"\n}"
+        }
+      }
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}"
+      },
+      {
+        "key": "in",
+        "value": "header"
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+.venv
+.env
+tests
+docs
+mock_dataset
+**/__pycache__
+.azure-deploy.env

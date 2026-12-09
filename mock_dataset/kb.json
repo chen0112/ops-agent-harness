@@ -1,0 +1,50 @@
+[
+  {
+    "id": "KB-001",
+    "title": "Payments API high latency runbook",
+    "tags": ["payments-api", "latency", "runbook"],
+    "body": "If payments-api p95 latency exceeds 800 ms for more than 10 minutes: 1) check the database connection pool saturation dashboard, 2) check the upstream card-processor status page, 3) if error rate is above 5% open a high severity incident and page the payments on-call."
+  },
+  {
+    "id": "KB-002",
+    "title": "Incident severity guidelines",
+    "tags": ["incident", "severity", "policy"],
+    "body": "critical: full outage of a customer-facing service or data loss. high: major degradation or error rate above 5% on a customer-facing service. medium: partial degradation with a workaround. low: internal tooling issues. Always include impact, start time and affected services in the description."
+  },
+  {
+    "id": "KB-003",
+    "title": "Database connection pool exhaustion",
+    "tags": ["database", "postgres", "connections", "latency"],
+    "body": "Symptoms: rising latency and timeouts across services sharing the primary database. Check pg_stat_activity for idle-in-transaction sessions, then restart the offending deployment. Do not raise max_connections without DBA approval."
+  },
+  {
+    "id": "KB-004",
+    "title": "Search service outage playbook",
+    "tags": ["search-service", "outage", "elasticsearch"],
+    "body": "A major_outage on search-service usually means the cluster is red. Check shard allocation, fail over reads to the replica cluster, and open a critical incident if customer search is unavailable for more than 5 minutes."
+  },
+  {
+    "id": "KB-005",
+    "title": "Auth service 5xx errors",
+    "tags": ["auth-service", "errors", "login"],
+    "body": "Elevated 5xx on auth-service is commonly caused by an expired signing key or token cache eviction. Verify key rotation status and the cache hit ratio before rolling back."
+  },
+  {
+    "id": "KB-006",
+    "title": "Deployment rollback procedure",
+    "tags": ["deploy", "rollback", "release"],
+    "body": "To roll back, use the deploy tool to promote the previous release tag. Rollbacks of customer-facing services require a linked incident or change ticket."
+  },
+  {
+    "id": "KB-007",
+    "title": "On-call escalation policy",
+    "tags": ["on-call", "escalation", "paging"],
+    "body": "Page the primary on-call for high and critical incidents. Escalate to the secondary after 15 minutes without acknowledgement, then to the engineering manager."
+  },
+  {
+    "id": "KB-008",
+    "title": "Notification service delivery delays",
+    "tags": ["notification-service", "queue", "email"],
+    "body": "Delivery delays are usually caused by queue backlog. Check consumer lag; scale consumers before opening an incident. Delays under 10 minutes are low severity."
+  }
+]
