@@ -102,7 +102,7 @@ See [.env.example](.env.example). The main ones:
 | `TOOL_TIMEOUT_SECONDS` | `5` | per tool attempt |
 | `TOOL_MAX_RETRIES` | `2` | retryable errors only |
 | `LLM_MAX_RETRIES` | `2` | 429/5xx/timeouts |
-| `API_KEY` | – | if set, all endpoints except `/health` require `X-API-Key` |
+| `API_KEY` | – | if set, all endpoints except `/`, `/docs`, `/openapi.json` and `/health` require `X-API-Key` |
 
 ## Try the failure paths
 
