@@ -1,9 +1,11 @@
 """HTTP API. Runs execute synchronously inside the request until they finish or pause for approval."""
 import secrets
 from collections.abc import Callable
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
 from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app.config import Settings, get_settings
@@ -18,6 +20,7 @@ from app.schemas import ApprovalDecision, EventOut, IncidentOut, RunCreate, RunO
 from app.service import events_out, incidents_out, run_out
 
 LLMFactory = Callable[[str | None], LLMClient]
+STATIC_DIR = Path(__file__).parent / "static"
 
 
 def create_app(settings: Settings | None = None, llm_factory: LLMFactory | None = None, runner_kwargs: dict | None = None) -> FastAPI:
@@ -34,7 +37,12 @@ def create_app(settings: Settings | None = None, llm_factory: LLMFactory | None 
         if settings.api_key and not (x_api_key and secrets.compare_digest(x_api_key, settings.api_key)):
             raise HTTPException(401, "missing or invalid X-API-Key")
 
-    app = FastAPI(title="Ops Agent Harness", version="0.1.0")
+    app = FastAPI(
+        title="Ops Agent Harness",
+        version="0.1.0",
+        description="![ST Engineering](/static/st-engineering-logo.png)\n\nPrepared for ST Engineering.",
+    )
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     protected = APIRouter(dependencies=[Depends(require_api_key)])
 
     def runner_for(provider: str | None) -> AgentRunner:

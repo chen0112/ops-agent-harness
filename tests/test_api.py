@@ -76,3 +76,12 @@ def test_root_redirects_to_docs_without_api_key(settings, sf):  # sf: fresh tabl
     r = client(settings).get("/", follow_redirects=False)
     assert r.status_code == 307
     assert r.headers["location"] == "/docs"
+
+
+def test_docs_show_logo_served_without_api_key(settings, sf):  # sf: fresh tables
+    settings.api_key = "s3cret"
+    c = client(settings)
+    assert "/static/st-engineering-logo.png" in c.get("/openapi.json").json()["info"]["description"]
+    r = c.get("/static/st-engineering-logo.png")
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "image/png"
