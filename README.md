@@ -6,7 +6,7 @@ An agent harness for an operations assistant. You give it an objective. An LLM t
 - Architecture diagram: [docs/architecture.svg](docs/architecture.svg)
 - Report (approach, DB design, limitations, future work): [docs/REPORT.md](docs/REPORT.md)
 - Postman collection: [docs/postman_collection.json](docs/postman_collection.json)
-- Mock dataset: [mock_dataset/](mock_dataset/)
+- Mock dataset: [mock_dataset/](mock_dataset/), also on [Google Drive](https://drive.google.com/file/d/1x8-5-4qwg7w3bPQpxieKViiHDuEECxvw/view?usp=sharing)
 - Azure deployment (Container Apps + Postgres Flexible Server): [docs/AZURE.md](docs/AZURE.md)
 
 ## Using the live demo
