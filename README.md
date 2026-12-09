@@ -2,11 +2,32 @@
 
 An agent harness for an operations assistant. You give it an objective. An LLM then calls three mock tools (`search_knowledge_base`, `get_service_status` and `create_incident`) inside a loop the harness controls. The harness validates every tool input and output, retries failures, enforces step and time limits, persists state and a trace to Postgres, and pauses for human approval before it creates an incident.
 
+- Live demo: https://opsagent-api.proudbush-8f97863d.eastasia.azurecontainerapps.io (see [Using the live demo](#using-the-live-demo))
 - Architecture diagram: [docs/architecture.svg](docs/architecture.svg)
 - Report (approach, DB design, limitations, future work): [docs/REPORT.md](docs/REPORT.md)
 - Postman collection: [docs/postman_collection.json](docs/postman_collection.json)
 - Mock dataset: [mock_dataset/](mock_dataset/)
 - Azure deployment (Container Apps + Postgres Flexible Server): [docs/AZURE.md](docs/AZURE.md)
+
+## Using the live demo
+
+The deployed API runs on Azure Container Apps with the offline rule-based LLM. Open https://opsagent-api.proudbush-8f97863d.eastasia.azurecontainerapps.io; it redirects to the interactive docs at `/docs`. Every endpoint except `/`, `/docs` and `/health` needs an `X-API-Key` header. The key is shared separately, not in this repo. In `/docs`, click *Try it out* on an endpoint and paste the key into its `x-api-key` field.
+
+![Using the live demo](docs/demo-flow.svg)
+
+1. **Start a run:** `POST /runs` with
+   ```json
+   {"objective": "Check payments-api and open an incident if it is degraded"}
+   ```
+   The agent searches the knowledge base and checks the service, finds it degraded, and asks to call `create_incident`. The run pauses: the response has `"status": "awaiting_approval"` and a `pending_approval` block showing the incident it wants to create.
+2. **Decide:** `POST /runs/{id}/approval` with
+   ```json
+   {"approved": true, "approver": "alice"}
+   ```
+   The incident is created and the run ends `completed` with a summary that names the `INC-…` number. Send `"approved": false` instead and no incident is created; the run still completes, and its summary says so. A second decision on the same run returns `409`.
+3. **Inspect:** `GET /runs/{id}/events` returns the full trace (each LLM request and response, tool call and result, retry and approval). `GET /incidents` lists the incidents created.
+
+To see the error handling, start runs with the objectives in [Try the failure paths](#try-the-failure-paths). Postman works the same way: import [docs/postman_collection.json](docs/postman_collection.json) and set `baseUrl` and `apiKey`.
 
 ## Quick start (local)
 

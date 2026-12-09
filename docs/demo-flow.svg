@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .box{fill:#eef4ff;stroke:#3b6fd8;stroke-width:1.5}
+      .human{fill:#fff4e5;stroke:#d98b00;stroke-width:1.5}
+      .db{fill:#eefaf0;stroke:#2f8f46;stroke-width:1.5}
+      .note{fill:#fafafa;stroke:#aaa;stroke-width:1}
+      .pause{fill:#fff4e5;stroke:#d98b00;stroke-width:1.2;stroke-dasharray:5 4}
+      .t{font-weight:700;font-size:13px;fill:#111}
+      .s{fill:#333}
+      .m{font-family:Menlo,Consolas,monospace;font-size:11.5px;fill:#1d3d8f}
+      .l{font-size:11px;fill:#555}
+      .step{font-weight:700;font-size:13px;fill:#d98b00}
+      .life{stroke:#bbb;stroke-width:1.2;stroke-dasharray:4 4}
+      .ln{stroke:#444;stroke-width:1.4;fill:none;marker-end:url(#a)}
+      .lnd{stroke:#444;stroke-width:1.4;fill:none;marker-end:url(#a);stroke-dasharray:5 4}
+    </style>
+  </defs>
+  <rect width="1200" height="800" fill="#ffffff"/>
+  <text x="20" y="24" class="t" font-size="16">Using the live demo: the API calls of one run</text>
+  <text x="20" y="42" class="l">Solid arrow = request, dashed arrow = response. Every endpoint except /, /docs and /health needs the X-API-Key header (otherwise 401).</text>
+
+  <!-- Participants -->
+  <rect x="20" y="58" width="160" height="44" rx="8" class="human"/>
+  <text x="100" y="78" class="t" text-anchor="middle">Reviewer</text>
+  <text x="100" y="94" class="l" text-anchor="middle">/docs, Postman or curl</text>
+
+  <rect x="510" y="58" width="180" height="44" rx="8" class="box"/>
+  <text x="600" y="78" class="t" text-anchor="middle">API</text>
+  <text x="600" y="94" class="l" text-anchor="middle">Azure Container App (FastAPI)</text>
+
+  <rect x="730" y="58" width="200" height="44" rx="8" class="box"/>
+  <text x="830" y="78" class="t" text-anchor="middle">AgentRunner</text>
+  <text x="830" y="94" class="l" text-anchor="middle">LLM loop + tool dispatcher</text>
+
+  <rect x="1010" y="58" width="180" height="44" rx="8" class="db"/>
+  <text x="1100" y="78" class="t" text-anchor="middle">PostgreSQL</text>
+  <text x="1100" y="94" class="l" text-anchor="middle">runs, events, approvals, incidents</text>
+
+  <line x1="100" y1="102" x2="100" y2="785" class="life"/>
+  <line x1="600" y1="102" x2="600" y2="785" class="life"/>
+  <line x1="830" y1="102" x2="830" y2="785" class="life"/>
+  <line x1="1100" y1="102" x2="1100" y2="785" class="life"/>
+
+  <!-- Step 0: open -->
+  <text x="20" y="136" class="step">0</text>
+  <path d="M100,140 H596" class="ln"/>
+  <text x="110" y="135" class="m">GET /</text>
+  <path d="M600,162 H104" class="lnd"/>
+  <text x="110" y="157" class="l">307 → /docs (Swagger UI with the ST Engineering logo)</text>
+
+  <!-- Step 1: start a run -->
+  <text x="20" y="196" class="step">1</text>
+  <text x="110" y="182" class="m">POST /runs {"objective": "Check payments-api and open</text>
+  <text x="110" y="196" class="m">an incident if it is degraded"}</text>
+  <path d="M100,202 H596" class="ln"/>
+  <path d="M600,222 H826" class="ln"/>
+  <text x="610" y="217" class="l">start(objective)</text>
+
+  <rect x="740" y="232" width="180" height="96" rx="6" class="note"/>
+  <text x="750" y="250" class="s">LLM picks tools, harness</text>
+  <text x="750" y="265" class="s">validates and runs them:</text>
+  <text x="750" y="283" class="m">search_knowledge_base</text>
+  <text x="750" y="299" class="m">get_service_status</text>
+  <text x="750" y="317" class="l">→ payments-api degraded</text>
+  <path d="M920,280 H1096" class="ln"/>
+  <text x="930" y="275" class="l">messages + events saved</text>
+
+  <rect x="740" y="340" width="180" height="50" rx="6" class="pause"/>
+  <text x="750" y="358" class="s">LLM asks for</text>
+  <text x="750" y="376" class="m">create_incident → PAUSE</text>
+  <path d="M920,365 H1096" class="ln"/>
+  <text x="930" y="360" class="l">approval row (pending)</text>
+
+  <path d="M740,404 H604" class="lnd"/>
+  <path d="M600,424 H104" class="lnd"/>
+  <text x="110" y="419" class="l">201  status: awaiting_approval, pending_approval: create_incident + its arguments</text>
+
+  <!-- Step 2: approve -->
+  <text x="20" y="470" class="step">2</text>
+  <path d="M100,474 H596" class="ln"/>
+  <text x="110" y="469" class="m">POST /runs/{id}/approval {"approved": true, "approver": "alice"}</text>
+  <path d="M600,494 H826" class="ln"/>
+  <text x="610" y="489" class="l">resume(run_id, approved)</text>
+
+  <rect x="740" y="504" width="180" height="68" rx="6" class="note"/>
+  <text x="750" y="522" class="m">create_incident</text>
+  <text x="750" y="539" class="s">runs once (idempotent),</text>
+  <text x="750" y="556" class="s">then LLM writes summary</text>
+  <path d="M920,533 H1096" class="ln"/>
+  <text x="930" y="528" class="l">incident INC-00001</text>
+
+  <path d="M740,586 H604" class="lnd"/>
+  <path d="M600,606 H104" class="lnd"/>
+  <text x="110" y="601" class="l">200  status: completed, final_answer: "... Incident opened: INC-00001"</text>
+  <text x="110" y="626" class="l">With "approved": false, no incident is created; the run still completes</text>
+  <text x="110" y="642" class="l">and its summary says so. Deciding twice on the same run → 409.</text>
+
+  <!-- Step 3: inspect -->
+  <text x="20" y="684" class="step">3</text>
+  <path d="M100,688 H596" class="ln"/>
+  <text x="110" y="683" class="m">GET /runs/{id}/events</text>
+  <path d="M600,708 H1096" class="ln"/>
+  <text x="940" y="703" class="l">read run_events</text>
+  <path d="M600,728 H104" class="lnd"/>
+  <text x="110" y="723" class="l">trace: llm_request, tool_call, approval_requested, ...</text>
+
+  <path d="M100,752 H596" class="ln"/>
+  <text x="110" y="747" class="m">GET /incidents</text>
+  <path d="M600,776 H104" class="lnd"/>
+  <text x="110" y="771" class="l">[{"incident_id": "INC-00001", "severity": "high", ...}]</text>
+</svg>
