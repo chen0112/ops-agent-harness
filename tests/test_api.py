@@ -69,3 +69,10 @@ def test_api_key_required_when_configured(settings, sf):  # sf: fresh tables
     r = c.post("/runs", json={"objective": "Check auth-service"}, headers={"X-API-Key": "s3cret"})
     assert r.status_code == 201
     assert c.post(f"/runs/{r.json()['id']}/approval", json={"approved": True, "approver": "x"}).status_code == 401
+
+
+def test_root_redirects_to_docs_without_api_key(settings, sf):  # sf: fresh tables
+    settings.api_key = "s3cret"
+    r = client(settings).get("/", follow_redirects=False)
+    assert r.status_code == 307
+    assert r.headers["location"] == "/docs"

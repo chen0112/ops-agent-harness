@@ -3,6 +3,7 @@ import secrets
 from collections.abc import Callable
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
+from fastapi.responses import RedirectResponse
 from sqlalchemy import text
 
 from app.config import Settings, get_settings
@@ -49,6 +50,10 @@ def create_app(settings: Settings | None = None, llm_factory: LLMFactory | None 
         if run is None:
             raise HTTPException(404, "run not found")
         return run
+
+    @app.get("/", include_in_schema=False)
+    def root() -> RedirectResponse:  # the interactive docs are the only UI
+        return RedirectResponse("/docs")
 
     @app.get("/health")
     def health() -> dict:
